@@ -27,8 +27,8 @@
 <body>
 <main>
   <img class="logo" src="icon.png" alt="">
-  <h1>เข้ากลุ่มใน Arrived</h1>
-  <p>มีคนชวนคุณเข้ากลุ่มเพื่อรู้ว่ากันและกัน "ถึงแล้ว"<br><span class="en">You've been invited to a group on Arrived.</span></p>
+  <h1 id="title">เข้ากลุ่มใน Arrived</h1>
+  <p id="sub">มีคนชวนคุณเข้ากลุ่มเพื่อรู้ว่ากันและกัน "ถึงแล้ว"<br><span class="en">You've been invited to a group on Arrived.</span></p>
   <div class="code" id="code">—</div>
   <div class="copied" id="copied"></div>
 
@@ -48,10 +48,16 @@
   var raw = new URLSearchParams(location.search).get("c") || "";
   var code = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
   var codeBox = document.getElementById("code");
+  var moments = new URLSearchParams(location.search).get("t") === "m";
+  if (moments) {
+    document.getElementById("title").textContent = "ชวนคุณมาแชร์โมเมนต์";
+    document.getElementById("sub").innerHTML = 'ถ่ายรูปชั่วโมงละรูป ให้เพื่อนเห็นว่าวันนี้เป็นยังไง ไม่ต้องแชร์ตำแหน่ง<br><span class="en">You\'re invited to share hourly moments on Arrived.</span>';
+    document.querySelector("ol").innerHTML = '<li>ดาวน์โหลดและเปิด Arrived แล้วเข้าสู่ระบบด้วย Apple</li><li>เปิดแท็บ โมเมนต์ แล้วแตะ <b>วาง</b> (เราคัดลอกลิงก์ไว้ให้แล้ว) หรือพิมพ์โค้ดด้านบน</li><li>ไม่ต้อง Premium และไม่มีใครเห็นตำแหน่งของคุณ</li>';
+  }
   if (code.length === 8) {
     codeBox.textContent = code.slice(0, 4) + " " + code.slice(4);
-    document.getElementById("open").href = "arrived://join?c=" + code;
-    var link = location.origin + location.pathname + "?c=" + code;
+    document.getElementById("open").href = (moments ? "arrived://moments/join?c=" : "arrived://join?c=") + code;
+    var link = location.origin + location.pathname + "?c=" + code + (moments ? "&t=m" : "");
     function copy() {
       if (!navigator.clipboard) return Promise.resolve(false);
       return navigator.clipboard.writeText(link).then(function () {
